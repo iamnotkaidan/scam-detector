@@ -1,0 +1,13 @@
+# Virtual environment and Python cache
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Database and secret key: they are created on every computer separately
+instance/
+.env
+
+# Settings of the editor and tools
+.idea/
+.vscode/
+.claude/

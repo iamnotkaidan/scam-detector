@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_level.html" import level_badge %}
+{% block title %}Statistics – Scam Detector{% endblock %}
+{% block content %}
+<h1>What people send us</h1>
+{% if total %}
+<p class="lead">{{ total }} message{{ '' if total == 1 else 's' }} checked by all visitors. Only the numbers are shared, never the texts.</p>
+
+<section aria-labelledby="levels-title">
+  <h2 id="levels-title">Results</h2>
+  <div class="share" aria-hidden="true">
+    {% for level in ['scam', 'suspicious', 'low'] if levels.get(level) %}
+    <span class="share-{{ level }}" style="flex-grow: {{ levels[level] }}" title="{{ level_names[level] }}: {{ levels[level] }}"></span>
+    {% endfor %}
+  </div>
+  <ul class="share-legend">
+    {% for level in ['scam', 'suspicious', 'low'] %}
+    <li>{{ level_badge(level, level_names[level]) }} <strong>{{ levels.get(level, 0) }}</strong></li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if flags %}
+<section aria-labelledby="tricks-title">
+  <h2 id="tricks-title">Most common tricks</h2>
+  <table class="bars">
+    <thead><tr><th scope="col">Trick</th><th scope="col">Messages</th></tr></thead>
+    <tbody>
+      {% for flag in flags %}
+      <tr title="{{ flag.title }}: {{ flag.total }} of {{ total }} messages">
+        <th scope="row">{{ flag.title }}</th>
+        <td><span class="bar-track"><span class="bar" style="width: {{ (100 * flag.total / flags[0].total) | round(1) }}%"></span></span><span class="bar-value">{{ flag.total }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% else %}
+<p class="lead">No messages have been checked yet, so there is nothing to count.</p>
+<p><a class="button" href="{{ url_for('index') }}">Check the first message</a></p>
+{% endif %}
+{% endblock %}

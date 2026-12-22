@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_level.html" import level_badge %}
+{% block title %}History – Scam Detector{% endblock %}
+{% block content %}
+<h1>Your checks</h1>
+{% if checks %}
+<p class="lead">Only this browser can see them.</p>
+<ul class="history">
+  {% for check in checks %}
+  <li>
+    <a href="{{ url_for('show_check', check_id=check.id) }}">
+      {{ level_badge(check.level, level_names[check.level]) }}
+      <span class="history-text">{{ check.message | truncate(110) }}</span>
+      <span class="history-details">Score {{ check.score }}, {{ check.flag_count }} red flag{{ '' if check.flag_count == 1 else 's' }}. {{ check.created_at | local_time }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="lead">Nothing here yet. Messages you check will be listed on this page.</p>
+<p><a class="button" href="{{ url_for('index') }}">Check a message</a></p>
+{% endif %}
+{% endblock %}

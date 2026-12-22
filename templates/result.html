@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_level.html" import level_badge %}
+{% block title %}{{ level_names[check.level] }} – Scam Detector{% endblock %}
+{% block content %}
+<div class="verdict verdict-{{ check.level }}">
+  <h1>{{ level_badge(check.level, level_names[check.level]) }}</h1>
+  <p class="score">Risk score: <strong>{{ check.score }}</strong> out of 100</p>
+  <div class="meter" role="img" aria-label="Risk score {{ check.score }} out of 100. Suspicious starts at 25, likely a scam starts at 60.">
+    <span class="meter-fill" style="width: {{ check.score }}%"></span>
+    <span class="meter-tick" style="left: 25%"></span>
+    <span class="meter-tick" style="left: 60%"></span>
+  </div>
+  <div class="meter-labels" aria-hidden="true">
+    <span style="left: 25%">25 suspicious</span>
+    <span style="left: 60%">60 scam</span>
+  </div>
+</div>
+
+<div class="result-columns">
+  <section class="tray lamp" aria-labelledby="message-title">
+    <h2 id="message-title">The message</h2>
+    <p class="message">{% for text, label in parts %}{% if label %}<mark>{{ text }}<sup>{{ label }}</sup></mark>{% else %}{{ text }}{% endif %}{% endfor %}</p>
+  </section>
+
+  <section aria-labelledby="flags-title">
+    <h2 id="flags-title">Red flags</h2>
+    {% if findings %}
+    <ol class="flags">
+      {% for finding in findings %}
+      <li>
+        <span class="flag-number" aria-hidden="true">{{ loop.index }}</span>
+        <div>
+          <h3>{{ finding.title }}</h3>
+          <p>{{ finding.reason }}</p>
+          <p class="flag-details">Found: “{{ finding.evidence }}”. Adds {{ finding.points }} points.</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p>None of the known tricks were found in this message.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="advice" aria-labelledby="advice-title">
+  <h2 id="advice-title">What to do now</h2>
+  <ul>
+    {% for line in advice %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+</section>
+
+<div class="actions">
+  <a class="button" href="{{ url_for('index') }}">Check another message</a>
+  <form action="{{ url_for('delete_check', check_id=check.id) }}" method="post">
+    <button class="quiet" type="submit">Delete this check</button>
+  </form>
+</div>
+{% endblock %}

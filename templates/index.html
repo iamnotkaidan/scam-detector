@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Got a strange message? Check it before you answer.</h1>
+
+<form class="tray" action="{{ url_for('check_message') }}" method="post" novalidate>
+  <label for="message">Message text</label>
+  <textarea id="message" name="message" rows="9" placeholder="Paste an SMS, chat message or e-mail in English or Russian"
+            aria-describedby="privacy{% if error %} error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>{{ message }}</textarea>
+  {% if error %}<p class="error" id="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="tray-footer">
+    <button type="submit">Check message</button>
+    <p id="privacy">Phone numbers, card numbers, e-mails and codes are hidden before saving. Remove real names and addresses yourself.</p>
+  </div>
+</form>
+
+<section class="examples" aria-labelledby="examples-title">
+  <h2 id="examples-title">Try an example</h2>
+  <ul>
+    {% for key, example in examples.items() %}
+    <li><a href="{{ url_for('index', example=key) }}">{{ example.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
